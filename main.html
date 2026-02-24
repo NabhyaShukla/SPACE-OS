@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SPACE-OS (Cosmic Operating Service)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:radial-gradient(circle at top,#2a0f5e,#14052c,#0d0221);
+color:white;
+overflow-x:hidden;
+}
+
+/* NAV */
+nav{
+display:flex;
+justify-content:center;
+gap:20px;
+padding:15px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(10px);
+}
+
+/* PREMIUM BUTTON */
+button{
+position:relative;
+padding:12px 24px;
+border-radius:30px;
+border:none;
+cursor:pointer;
+font-weight:600;
+color:white;
+background:linear-gradient(135deg,#7209b7,#4361ee);
+box-shadow:0 0 15px rgba(157,78,221,0.6);
+transition:all 0.3s ease;
+overflow:hidden;
+}
+button:hover{
+transform:translateY(-3px) scale(1.05);
+box-shadow:0 0 25px #9d4edd;
+}
+button:active{
+animation:shimmer 0.4s ease;
+}
+@keyframes shimmer{
+0%{box-shadow:0 0 10px #fff;}
+100%{box-shadow:0 0 30px #9d4edd;}
+}
+
+/* TABS */
+.tab{display:none;padding:40px;max-width:900px;margin:auto}
+.active{display:block}
+
+.card{
+background:rgba(255,255,255,0.05);
+padding:20px;
+border-radius:15px;
+margin:20px 0;
+}
+
+input{
+padding:10px;
+border-radius:10px;
+border:none;
+width:70%;
+margin-bottom:10px;
+}
+
+.task-item,.habit-item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#2b1b4d;
+padding:10px;
+margin:10px 0;
+border-radius:10px;
+}
+
+.habit-item.completed{
+background:#00c896;
+text-decoration:line-through;
+}
+
+/* STAR BG */
+#starCanvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="starCanvas"></canvas>
+
+<nav>
+<button onclick="showTab('music')">Music</button>
+<button onclick="showTab('quiz')">Space Quiz</button>
+<button onclick="showTab('tasks')">Tasks</button>
+<button onclick="showTab('habits')">Habits</button>
+<button onclick="showTab('explore')">Explore</button>
+</nav>
+
+<!-- MUSIC TAB -->
+<div id="music" class="tab active">
+<div class="card">
+<h2>🎵 Calm Ambient Sounds</h2>
+<button onclick="playSound(0)">Rain</button>
+<button onclick="playSound(1)">Ocean</button>
+<button onclick="playSound(2)">Soft Wind</button>
+<button onclick="playSound(3)">Night Crickets</button>
+<button onclick="stopSound()">Stop</button>
+</div>
+</div>
+
+<!-- QUIZ TAB -->
+<div id="quiz" class="tab">
+<div class="card">
+<h2>🌌 Space Knowledge Quiz</h2>
+<div id="quizContainer"></div>
+</div>
+</div>
+
+<!-- TASKS TAB -->
+<div id="tasks" class="tab">
+<div class="card">
+<h2>📝 Tasks</h2>
+<input id="taskInput" placeholder="Add new task">
+<button onclick="addTask()">Add</button>
+<div id="taskList"></div>
+</div>
+</div>
+
+<!-- HABITS TAB -->
+<div id="habits" class="tab">
+<div class="card">
+<h2>🌱 Habits</h2>
+<input id="habitInput" placeholder="Add new habit">
+<button onclick="addHabit()">Add Habit</button>
+<div id="habitList"></div>
+</div>
+</div>
+
+<!-- EXPLORE TAB -->
+<div id="explore" class="tab">
+<div class="card">
+<h2>🚀 Explore Cool Stuff</h2>
+
+<!-- WIKI SEARCH -->
+<input id="wikiInput" placeholder="Search anything about space...">
+<button onclick="searchWiki()">Search</button>
+<div id="wikiResult"></div>
+
+<hr>
+
+<button onclick="showFact()">Random Space Fact</button>
+<p id="factArea"></p>
+
+<hr>
+
+<button onclick="generateMission()">Generate Space Mission</button>
+<p id="missionArea"></p>
+
+<hr>
+
+<button onclick="cosmicColor()">Change Cosmic Theme</button>
+
+</div>
+</div>
+
+<script>
+
+/* TAB SYSTEM */
+function showTab(id){
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'))
+document.getElementById(id).classList.add('active')
+}
+
+/* MUSIC */
+let sounds=[
+new Audio("https://cdn.pixabay.com/audio/2022/03/15/audio_115b9b3a5c.mp3"),
+new Audio("https://cdn.pixabay.com/audio/2022/03/09/audio_6f8c66c8c0.mp3"),
+new Audio("https://cdn.pixabay.com/audio/2022/03/10/audio_1b0d7f9d8f.mp3"),
+new Audio("https://cdn.pixabay.com/audio/2021/09/29/audio_9a9c04b2b5.mp3")
+]
+function playSound(i){
+stopSound()
+sounds[i].loop=true
+sounds[i].volume=0.4
+sounds[i].play().catch(()=>alert("Click again to allow audio."))
+}
+function stopSound(){
+sounds.forEach(s=>{s.pause();s.currentTime=0})
+}
+
+/* QUIZ (unchanged) */
+const questionPool=[
+{q:"Which planet is known as the Red Planet?",o:["Mars","Venus","Jupiter","Saturn"],a:0},
+{q:"Largest planet?",o:["Earth","Jupiter","Neptune","Mars"],a:1},
+{q:"Star at center?",o:["Sun","Polaris","Sirius","Rigel"],a:0},
+{q:"Galaxy we live in?",o:["Andromeda","Milky Way","Whirlpool","Sombrero"],a:1},
+{q:"Planet with rings?",o:["Mars","Saturn","Venus","Mercury"],a:1},
+{q:"Hottest planet?",o:["Venus","Mercury","Earth","Mars"],a:0},
+{q:"First human in space?",o:["Gagarin","Armstrong","Aldrin","Musk"],a:0},
+{q:"Farthest planet?",o:["Neptune","Uranus","Saturn","Mars"],a:0},
+{q:"Moon landing year?",o:["1969","1975","1955","1980"],a:0},
+{q:"Red giant star?",o:["Betelgeuse","Sun","Sirius","Rigel"],a:0},
+{q:"Closest planet to Sun?",o:["Mercury","Venus","Earth","Mars"],a:0},
+{q:"Gas giant?",o:["Jupiter","Mars","Earth","Mercury"],a:0}
+]
+
+let quizQuestions=[]
+let current=0
+let score=0
+
+function startQuiz(){
+quizQuestions=[...questionPool].sort(()=>0.5-Math.random()).slice(0,10)
+current=0
+score=0
+showQuestion()
+}
+function showQuestion(){
+if(current>=quizQuestions.length){
+document.getElementById("quizContainer").innerHTML=
+`<button onclick="showResults()">See Result</button>`
+return
+}
+let q=quizQuestions[current]
+let html=`<h3>Question ${current+1}/10</h3><p>${q.q}</p>`
+q.o.forEach((opt,i)=>{
+html+=`<button onclick="selectAnswer(${i})">${opt}</button><br><br>`
+})
+document.getElementById("quizContainer").innerHTML=html
+}
+function selectAnswer(i){
+if(i===quizQuestions[current].a) score++
+current++
+showQuestion()
+}
+function showResults(){
+let percent=(score/10)*100
+document.getElementById("quizContainer").innerHTML=
+`<h3>Results</h3>
+<p>Correct: ${score}</p>
+<p>Wrong: ${10-score}</p>
+<p>Score: ${percent}%</p>
+<button onclick="startQuiz()">Restart Quiz</button>`
+}
+startQuiz()
+
+/* TASKS */
+function addTask(){
+let input=document.getElementById("taskInput")
+if(!input.value) return
+let div=document.createElement("div")
+div.className="task-item"
+div.innerHTML=`${input.value}<button onclick="this.parentElement.remove()">✔</button>`
+document.getElementById("taskList").appendChild(div)
+input.value=""
+}
+
+/* HABITS */
+function addHabit(){
+let input=document.getElementById("habitInput")
+if(!input.value) return
+let div=document.createElement("div")
+div.className="habit-item"
+div.innerHTML=`${input.value}<button onclick="toggleHabit(this)">✔</button>`
+document.getElementById("habitList").appendChild(div)
+input.value=""
+}
+function toggleHabit(btn){
+btn.parentElement.classList.toggle("completed")
+}
+
+/* WIKIPEDIA SEARCH */
+async function searchWiki(){
+let query=document.getElementById("wikiInput").value
+if(!query) return
+document.getElementById("wikiResult").innerHTML="Searching..."
+try{
+let res=await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${query}`)
+let data=await res.json()
+document.getElementById("wikiResult").innerHTML=
+`<h3>${data.title}</h3><p>${data.extract}</p>`
+}catch{
+document.getElementById("wikiResult").innerHTML="No results found."
+}
+}
+
+/* EXPLORE FEATURES */
+function showFact(){
+const facts=["Space is silent.","Venus rotates backwards.","Neutron stars spin insanely fast.","There are billions of galaxies.","Jupiter has 90+ moons."]
+document.getElementById("factArea").innerText=
+facts[Math.floor(Math.random()*facts.length)]
+}
+function generateMission(){
+const missions=["Colonize Mars.","Mine an asteroid.","Explore Europa.","Study black holes.","Travel beyond Milky Way."]
+document.getElementById("missionArea").innerText=
+missions[Math.floor(Math.random()*missions.length)]
+}
+function cosmicColor(){
+document.body.style.background=
+`radial-gradient(circle at top,hsl(${Math.random()*360},70%,30%),#14052c,#0d0221)`
+}
+
+/* STARS */
+const canvas=document.getElementById("starCanvas")
+const ctx=canvas.getContext("2d")
+canvas.width=window.innerWidth
+canvas.height=window.innerHeight
+let stars=[]
+for(let i=0;i<200;i++){
+stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2})
+}
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height)
+ctx.fillStyle="white"
+stars.forEach(star=>{
+ctx.beginPath()
+ctx.arc(star.x,star.y,star.r,0,Math.PI*2)
+ctx.fill()
+})
+requestAnimationFrame(animate)
+}
+animate()
+
+</script>
+<center>
+    <footer>@2026 Space-OS developers | All rights reserved | FEEL THE COSMIC VIBES 🌌
+</footer>
+</center>
+
+
+</body>
+</html>
